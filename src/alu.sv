@@ -10,7 +10,7 @@ output[15:0] out,
 output zr, ng
 );
 
-wire[15:0] px, xn, py, yn, fnc;
+wire[15:0] px, xn, py, yn, andxy, addxy, opout, nop;
 //using structural for this
 
 // x pre-setting mux
@@ -25,8 +25,13 @@ mux16b4 prey(y, yn, 0, 1, zy, ny, py);
 
 // and/add op
 
+and16 andop(px, py, andxy);
+add16 addop(px, py, addxy);
+mux16 opmux(andxy, addxy, f, opout);
+
+not16 notop(opout, nop);
+mux16 fncmux(opout, nop, no, out);
 
 
-and16()
 
 endmodule
