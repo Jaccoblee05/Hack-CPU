@@ -1,4 +1,4 @@
-`include "../dmux4.sv"
+`include "../../../src/gates/dmux4.sv"
 
 module dmux8(
     input din,

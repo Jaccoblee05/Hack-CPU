@@ -1,4 +1,4 @@
-`include "../mux.sv"
+`include "../../../src/gates/mux.sv"
 
 
 module mux16(

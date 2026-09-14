@@ -1,8 +1,8 @@
-`include "../src/0-gates/or16.sv"
-`include "../src/0-gates/mux16b8.sv"
-`include "../src/0-gates/not16.sv"
-`include "../src/0-gates/and16.sv"
-`include "../src/0-gates/add16.sv"
+`include "../../../src/gates/or16.sv"
+`include "../../../src/gates/mux16b8.sv"
+`include "../../../src/gates/not16.sv"
+`include "../../../src/gates/and16.sv"
+`include "../../../src/gates/add16.sv"
 module alu(
 input[15:0] x, y,
 input zx, nx, zy, ny, f, no,
@@ -24,6 +24,8 @@ not16 ynot(y, yn);
 mux16b4 prey(y, yn, 0, 1, zy, ny, py);
 
 // and/add op
+
+
 
 and16()
 

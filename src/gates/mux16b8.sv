@@ -1,4 +1,4 @@
-`include "../mux16b4.sv"
+`include "../../../src/gates/mux16b4.sv"
 
 module mux16b8(
     input[15:0] a, b, c, d, e, f, g, h,

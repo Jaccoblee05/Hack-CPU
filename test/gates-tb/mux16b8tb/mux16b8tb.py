@@ -5,7 +5,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, Timer
 
 @cocotb.test
-async def mux16b8(dut):
+async def mux16b8tb(dut):
 
     dut.a.value = 0
     dut.b.value = 100
