@@ -1,5 +1,5 @@
-`include "../../../src/gates/fulladder.sv"
-`include "../../../src/gates/halfadder.sv"
+`include "../../src/gates/fulladder.sv"
+`include "../../src/gates/halfadder.sv"
 //no clue if this works :skull:
 module add16( //rca
 input[15:0] a, b,

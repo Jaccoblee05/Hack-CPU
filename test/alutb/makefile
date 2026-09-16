@@ -1,6 +1,6 @@
 SIM = icarus
 TOPLEVEL_LANG = verilog
-VERILOG_SOURCES  = $(PWD)/alu.sv
+VERILOG_SOURCES  = ../../src/alu.sv
 COCOTB_TOPLEVEL = alu
 COCOTB_TEST_MODULES = alutb
 
