@@ -1,0 +1,65 @@
+//will contain general registers and RAM
+
+//counter
+//FIX COUNTER
+module pc_counter(
+    input logic clk,
+    input logic rst,
+    input logic inc,
+    input logic [15:0] pc_in,
+    output logic [15:0] pc_out
+);
+
+    always_ff @(posedge clk or posedge rst) begin
+        if (rst) begin
+            pc_out <= 32'b0;
+        end else begin
+            pc_out <= pc_in;
+        end
+    end
+
+endmodule
+
+//16-bit register 
+
+module reg_16b(
+    input logic [15:0] data_in,
+    input logic clk,
+    input logic rst,
+    output logic [15:0] data_out
+);
+
+always @(posedge clk or posedge rst) begin
+    if(rst) begin
+        data_out <= 16'b0;
+    end else begin
+        data_out <= data_in;
+    end
+end
+
+endmodule
+
+module ram_16k(
+    input logic [15:0] data_in,
+    input logic [13:0] addr,
+    input logic clk,
+    input logic load,
+    output logic [15:0] data_out
+);
+
+    logic [15:0] ram [0:16383]; //16k memory
+
+    always_ff @(posedge clk) begin
+        if (load) begin
+            ram[addr] <= data_in;
+        end else begin
+            data_out <= ram[addr];
+        end
+    end
+
+
+
+
+
+endmodule
+
