@@ -60,7 +60,7 @@ module ram_16k(
     end
 
     always @(*) begin
-        data_out = ram[addr];
+        data_out <= ram[addr];
     end
 endmodule
 

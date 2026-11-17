@@ -24,7 +24,7 @@ async def ram_16ktb(dut):
     async def ram_check(addr: int, expected: int):
         
         dut.addr.value = addr
-        await Timer(3, "ns")  # Adjust based on your RAM's read latency/combinational delay
+        await Timer(500, "ps")  # under one 2 ns clock period: reads must be combinational
         
         actual = int(dut.data_out.value)
         cocotb.log.info(f"Checking Addr {addr}: Expected={expected}, Got={actual}")
