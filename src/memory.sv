@@ -13,10 +13,10 @@ module program_counter(
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             pc_out <= 16'b0;
-        end if (inc) begin
-            pc_out <= pc_out + 16'b1;
         end else if (load) begin
             pc_out <= pc_in;
+        end else if (inc) begin
+            pc_out <= pc_out + 16'b1;
         end else begin
             pc_out <= pc_out;
         end
@@ -29,13 +29,15 @@ module reg_16b(
     input logic [15:0] data_in,
     input logic clk,
     input logic rst,
+    input logic load,
     output logic [15:0] data_out
 );
 
 always @(posedge clk or posedge rst) begin
+
     if(rst) begin
         data_out <= 16'b0;
-    end else begin
+    end else if (load) begin
         data_out <= data_in;
     end
 end
@@ -54,9 +56,11 @@ module ram_16k(
     always @(posedge clk) begin
         if (load) begin
             ram[addr] <= data_in;
-        end else begin
-            data_out <= ram[addr];
-        end
+        end 
+    end
+
+    always @(*) begin
+        data_out = ram[addr];
     end
 endmodule
 
