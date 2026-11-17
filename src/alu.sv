@@ -44,6 +44,19 @@ if (no) begin
 end else begin
     out = fout;
 end
+if (out == 16'b0) begin
+    zr = 1'b1;
+end else begin
+    zr = 1'b0;
 end
+
+if (out[15] == 1'b1) begin
+    ng = 1'b1;
+end else begin
+    ng = 1'b0;
+end
+end
+
+
 
 endmodule
