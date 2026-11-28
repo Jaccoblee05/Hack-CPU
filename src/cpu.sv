@@ -1,5 +1,5 @@
-`include "memory.sv"
-`include "alu.sv"
+`include "../../src/memory.sv"
+`include "../../src/alu.sv"
 
 module cpu(
     input  logic        clk,
@@ -21,6 +21,8 @@ module cpu(
     logic inc;
     logic [15:0] a_reg_in;
     logic a_load;
+    logic [15:0] y_input;
+    logic [15:0] a_reg_out;
 
     //A-reg
     reg_16b a_reg(
@@ -28,7 +30,7 @@ module cpu(
                 .clk(clk),
                 .rst(rst),
                 .load(a_load), // Always load for A-instruction
-                .data_out(addressM)
+                .data_out(a_reg_out)
             );
  
     // D-reg
@@ -118,7 +120,7 @@ module cpu(
     always @(*) begin
         if (instruction[15] == 1'b0) begin
             a_load = 1'b1; // Load A for A-instruction
-            a_reg_in = instruction[14:0]; // Load A with the value from the
+            a_reg_in = instruction[14:0]; 
         end else if (instruction[15:13] == 3'b111) begin
             a_load = d1; // Load A if d1 is set
             a_reg_in = outM; // Load A with ALU output  
@@ -128,9 +130,9 @@ module cpu(
     // ALU
 
     always @(*) begin
-        logic [15:0] y_input;
+        
             if (instruction[12] == 1'b0) begin
-                y_input = addressM; // A register
+                y_input = a_reg_out; // A register
             end else begin
                 y_input = inM; // M value from memory
             end
@@ -142,15 +144,19 @@ always @(*) begin
    if (j1 & ng) begin
        jump = 1'b1;
        inc = 1'b0; // Do not increment PC if jump occurs
+       addressM = a_reg_out; // Set addressM to A register value
    end else if (j2 & zr) begin
        jump = 1'b1;
     inc = 1'b0; // Do not increment PC if jump occurs
+    addressM = a_reg_out; // Set addressM to A register value
    end else if (j3 & ~ng & ~zr) begin
        jump = 1'b1;
        inc = 1'b0; // Do not increment PC if jump occurs
+         addressM = a_reg_out; // Set addressM to A register value
    end else begin
        jump = 1'b0;
         inc = 1'b1; // Increment PC if no jump
+        addressM = a_reg_out; // Set addressM to A register value
    end
 end
 
