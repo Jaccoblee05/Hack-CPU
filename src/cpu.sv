@@ -1,14 +1,5 @@
-// =============================================================================
-//  Hack CPU  (nand2tetris, Project 5)
-// =============================================================================
-//  OUTLINE ONLY: each section says what to build and which questions to answer.
-//  The logic is yours to write.
-//
-//  Reference: nand2tetris Chapter 5 ("Computer Architecture") and the
-//  CPU diagram in Figure 5.8 / the CPU.hdl stub.
-// =============================================================================
-include "memory.sv"
-include "alu.sv"
+`include "memory.sv"
+`include "alu.sv"
 
 module cpu(
     input  logic        clk,
@@ -21,35 +12,75 @@ module cpu(
     output logic [14:0] pc            // address of the next instruction
 );
 
-
-    // -------------------------------------------------------------------------
-    // 0. Instruction format (keep this handy while writing the decode)
-    // -------------------------------------------------------------------------
-    //  A-instruction:  0 vvv vvvv vvvv vvvv        -> load 15-bit value into A
-    //
-    //  C-instruction:  1 1 1 a  c1 c2 c3 c4 c5 c6  d1 d2 d3  j1 j2 j3
-    //  bit:           15 14 13 12 11 ...       6  5  4  3   2  1  0
-    //
-    //    a      : ALU y input comes from A (a=0) or M (a=1)
-    //    c1..c6 : wire straight to ALU zx, nx, zy, ny, f, no
-    //    d1     : store ALU result in A
-    //    d2     : store ALU result in D
-    //    d3     : store ALU result in M (writeM)
-    //    j1 j2 j3 : jump if out < 0 / out = 0 / out > 0
-    //
-    //  Bits 14 and 13 are unused (always 1 for a C-instruction).
-
     logic c1, c2, c3, c4, c5, c6; // ALU control bits
     logic d1, d2, d3;          // destination bits
     logic j1, j2, j3;          // jump bits
-    logic [15:0]outD;          // ALU outputs
+    logic [15:0]outD;          // D outputs
     logic zr, ng;              // ALU flags
+    logic jump;                 // jump signal
+    logic inc;
+    logic [15:0] a_reg_in;
+    logic a_load;
+
+    //A-reg
+    reg_16b a_reg(
+                .data_in(a_reg_in),
+                .clk(clk),
+                .rst(rst),
+                .load(a_load), // Always load for A-instruction
+                .data_out(addressM)
+            );
+ 
+    // D-reg
+    reg_16b d_reg(
+                .data_in(outM),
+                .clk(clk),
+                .rst(rst),
+                .load(d2), // Load D if d2 is set
+                .data_out(outD)
+            );
+
+    // ALU
+    alu alu_inst(
+            .x(outD),
+            .y(y_input),
+            .zx(c1),
+            .nx(c2),
+            .zy(c3),
+            .ny(c4),
+            .f(c5),
+            .no(c6),
+            .out(outM),
+            .zr(zr),
+            .ng(ng)
+        );
+
+     program_counter pc_inst(
+        .clk(clk),
+        .rst(rst),
+        .inc(inc),
+        .load(jump),
+        .pc_in(addressM),
+        .pc_out(pc)
+    );
 
     //for ease I will decode the instructions immediately
     always @(*) begin
         if (instruction[15] == 1'b0) begin
             // A-instruction
             writeM = 1'b0;
+            c1 = 1'b0;
+            c2 = 1'b0;
+            c3 = 1'b0;
+            c4 = 1'b0;
+            c5 = 1'b0;
+            c6 = 1'b0;
+            d1 = 1'b0;
+            d2 = 1'b0;
+            d3 = 1'b0;
+            j1 = 1'b0;
+            j2 = 1'b0;
+            j3 = 1'b0;
         end else if (instruction[15:13] == 3'b111) begin
             // C-instruction
             c1 = instruction[11];
@@ -67,6 +98,18 @@ module cpu(
             writeM = d3; // Write to M if d3 is set 
         end else begin
             writeM = 1'b0; // Default case for safety
+            c1 = 1'b0;
+            c2 = 1'b0;
+            c3 = 1'b0;
+            c4 = 1'b0;
+            c5 = 1'b0;
+            c6 = 1'b0;
+            d1 = 1'b0;
+            d2 = 1'b0;
+            d3 = 1'b0;
+            j1 = 1'b0;
+            j2 = 1'b0;
+            j3 = 1'b0;
         end
     end
 
@@ -74,39 +117,12 @@ module cpu(
     //register A
     always @(*) begin
         if (instruction[15] == 1'b0) begin
-            reg_16b a_reg(
-                .data_in(instruction[14:0]),
-                .clk(clk),
-                .rst(rst),
-                .load(1'b1), // Always load for A-instruction
-                .data_out(addressM)
-            );
+            a_load = 1'b1; // Load A for A-instruction
+            a_reg_in = instruction[14:0]; // Load A with the value from the
         end else if (instruction[15:13] == 3'b111) begin
-            reg_16b c_reg(
-                .data_in(outM),
-                .clk(clk),
-                .rst(rst),
-                .load(d1), // Load A if d1 is set
-                .data_out(addressM)
-            );
-            ==
+            a_load = d1; // Load A if d1 is set
+            a_reg_in = outM; // Load A with ALU output  
         end 
-
-    end
-
-
-    // D register
-    always @(*) begin
-        if (instruction[15:13] == 3'b111) begin
-            reg_16b d_reg(
-                .data_in(outM),
-                .clk(clk),
-                .rst(rst),
-                .load(d2), // Load D if d2 is set
-                .data_out(outD)
-            );
-        end
-
     end
 
     // ALU
@@ -118,51 +134,25 @@ module cpu(
             end else begin
                 y_input = inM; // M value from memory
             end
-        alu alu_inst(
-            .x(outD),
-            .y(y_input),
-            .zx(c1),
-            .nx(c2),
-            .zy(c3),
-            .ny(c4),
-            .f(c5),
-            .no(c6),
-            .out(outM),
-            .zr(zr),
-            .ng(ng)
-        );
+        
     end
 
 //jump logic
-
-
-    // -------------------------------------------------------------------------
-    // 9. Jump logic
-    // -------------------------------------------------------------------------
-    //  From zr and ng, work out:
-    //    negative = ng
-    //    zero     = zr
-    //    positive = neither negative nor zero
-    //
-    //  jump = C-instruction AND ( (j1 & negative) | (j2 & zero) | (j3 & positive) )
-    //
-    //  Check yourself against the 8 jump mnemonics:
-    //    null JGT JEQ JGE JLT JNE JLE JMP  (j = 000 ... 111)
-
-
-    // -------------------------------------------------------------------------
-    // 10. Program counter
-    // -------------------------------------------------------------------------
-    //  Instantiate program_counter (memory.sv):
-    //    pc_in = A register   (jump target is always A)
-    //    load  = jump
-    //    inc   = 1 whenever not jumping
-    //    rst   = rst
-    //  Drive the 15-bit pc output from the low bits of the counter.
-    //
-    //  Priority must be:  reset  >  load  >  inc  >  hold
-    //  Compare that against the current program_counter code before using it.
-
+always @(*) begin
+   if (j1 & ng) begin
+       jump = 1'b1;
+       inc = 1'b0; // Do not increment PC if jump occurs
+   end else if (j2 & zr) begin
+       jump = 1'b1;
+    inc = 1'b0; // Do not increment PC if jump occurs
+   end else if (j3 & ~ng & ~zr) begin
+       jump = 1'b1;
+       inc = 1'b0; // Do not increment PC if jump occurs
+   end else begin
+       jump = 1'b0;
+        inc = 1'b1; // Increment PC if no jump
+   end
+end
 
 endmodule
 
