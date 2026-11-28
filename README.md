@@ -18,4 +18,4 @@ This repository contains a modular hardware design of a 16-bit CPU. It features 
 More info soon
 
 ## Disclaimer
-This project is still a work in progress, I intend to keep updating it until it reaches a finalized state. It also serves to test practices and software for an upcoming RISC-V CPU project.
+This project is in a finalized state, while it is missing a ROM, it can be operated by manually inputting instructions. I decided to end it here and move onto a much more ambitious RISC-V CPU Project.
